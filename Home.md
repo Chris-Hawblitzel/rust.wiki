@@ -6,4 +6,5 @@
 
 [Ideas with Macros](Language-Design,-Macros)
 
+[[Language Design, Syntax]]
 
