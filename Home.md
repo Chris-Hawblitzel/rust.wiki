@@ -4,7 +4,7 @@
 
 [Google Doc](https://docs.google.com/document/d/1aKpF5_f7a8jyOL7rRdjIOj9Cem1uRYl8ahB8yHCFDgQ/edit)
 
-[Ideas with Macros](Language-Design,-Macros)
+[Ideas with Macros](Language Design, Macros)
 
-[[Language Design, Syntax]]
+[Idiomatic Syntax](Language Design, Syntax)
 
