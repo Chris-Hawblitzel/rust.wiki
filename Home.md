@@ -8,3 +8,5 @@
 
 [Idiomatic Syntax](Language-Design,-Syntax)
 
+[Distinct Mathematical Universe](Language-Design,-Mathematical-Universe)
+
