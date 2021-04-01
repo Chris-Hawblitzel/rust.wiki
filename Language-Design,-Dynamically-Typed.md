@@ -1,5 +1,5 @@
 ```js
-"use really strict";
+"use veri strict";
 
 // --> various kinds of functions
 ghost function divides(v, u) { // 'ghost' == no implementation
