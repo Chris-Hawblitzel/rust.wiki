@@ -1,4 +1,4 @@
-# Code samples
+# Code samples with Macros
 
 ## Prusti-isms
 
