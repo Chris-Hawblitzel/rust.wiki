@@ -1,3 +1,5 @@
+> Andrea: I wrote up a few examples of what rust extended with verification syntax may look like; the idea here was to not worry at all about what’s easier/harder to implement atop rust, but just what I felt would feel idiomatic for rustaceans (reasonable people may strongly disagree).
+
 ```rust
 // --> various kinds of functions
 #[pure] // deterministic (maybe implied when ghost?)
