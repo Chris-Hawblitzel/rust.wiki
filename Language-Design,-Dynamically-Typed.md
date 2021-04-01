@@ -1,3 +1,5 @@
+🐟 🐠
+
 ```js
 "use veri strict";
 
