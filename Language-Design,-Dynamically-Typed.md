@@ -65,11 +65,11 @@ ghost function some_op(ghost two_things) -> ghost
 }
 
 // for the next example
-#[pure]
 // not transparent!
 ghost function something(a /*: TwoThings */, b /*: TwoThings */) {
     // ...
 }
+something.pure = true;
 
 // --> lemmas
 window.proof(() => {
