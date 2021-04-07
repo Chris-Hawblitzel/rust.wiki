@@ -67,7 +67,7 @@ module DiskLogSystem {
 }
 ```
 Predicates (e.g. invariants):
-```
+```dafny
 module DiskLogSystemInv {
   import state machine DiskLogSystem
 
