@@ -66,3 +66,44 @@ module DiskLogSystem {
   }
 }
 ```
+Predicates (e.g. invariants):
+```
+module DiskLogSystemInv {
+  import state machine DiskLogSystem
+
+  // ...
+
+  predicate MemoryMatchesDisk(c, v)
+  requires DiskIsValidLog(c.disk, v.disk)
+  {
+    forall idx: Index :: 0 <= idx.idx < |v.machine.log| && (
+      || idx.idx < v.machine.stagedLength
+      || IndexValidForDiskLog(c.disk, v.disk, idx)) ==> (
+        && IsALogSectorBlock(v.disc.blocks, idx)
+        && v.machine.log[idx.idx] == ElementFromDiskLog(c.disk, v.disk, idx)
+    )
+  }
+
+  predicate Inv(c, v)
+  {
+    && DiskIsValidLog(c.disk, v.disk)
+    && MachinePersistentWhenReadyMatchesDiskSuperblock(k, s)
+    && StagedTrailsLogLength(k, s)
+    && MemoryMatchesDisk(k, s)
+    && LogIsZeroLengthWhenUnready(k, s)
+  }
+
+  lemma InitImpliesInv(c, v)
+    requires init(c, v)
+    ensures Inv(c, v)
+  {
+  }
+
+  lemma NextPreservesInv(c, v, v')
+    requires Inv(c, s)
+    on step (c, v, v')
+    ensures Inv(c, v')
+  {
+  }
+
+```
