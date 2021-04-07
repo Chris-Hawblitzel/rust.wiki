@@ -115,5 +115,5 @@ In refinement proofs:
 
 Bryan questions:
 - It seems like many of the variables above don't have types.  Is the expectation that they will be inferred?
-    - [Andrea:] we were taking a page out of Rust's book here, where `self` is required syntactically but doesn't name a type
+    - [Andrea:] we were taking a page out of Rust's book here, where `self` is required syntactically but doesn't name a type; the types here are implicitly the declared types Constants and Variables (thus, they don't need to be inferred, they're just implicit)
 - We had some preliminary discussion about this, but just to document it: I like Ivy's more imperative-style steps, since they make it (a) look more natural, and (b) makes it less likely that you accidentally leave all but one of the fields in the new state underspecified.
