@@ -9,7 +9,7 @@ module LogSpec {
 
   state machine Constants() Variables(log: Log)
 
-  init(v)
+  init(c, v)
   {
     v == Variables([])
   }
@@ -40,26 +40,26 @@ include "DiskLog.dfy"
 include "Disk.dfy"
 
 module DiskLogSystem {
-  import M = DiskLog
-  import D = Disk
+  import DiskLog
+  import Disk
 
   state machine
     Constants(disk: Disk.Constants, machine: DiskLog.Constants)
     Variables(disk: Disk.Variables<DiskLog.LBAType.LBA, DiskLog.Sector>, machine: DiskLog.Variables)
 
-  init
+  init(c, v)
   {
     && DiskLog.Mkfs(c.machine, c.disk, v.disk)
     && DiskLog.Init(c.machine, v.machine)
   }
 
-  step Machine(k, s, s', something: Something, diskOp: DiskLog.DiskOp)
+  step Machine(c, v, v', something: Something, diskOp: DiskLog.DiskOp)
   {
     && DiskLog.Next(c.machine, v.machine, v'.machine, diskOp)
     && Disk.Next(c.disk, v.disk, v'.disk, diskOp)
   }
 
-  step Crash(something: Something)
+  step Crash(c, v, v', something: Something)
   {
     && DiskLog.Init(c.machine, v'.machine)
     && v'.disk == v.disk
