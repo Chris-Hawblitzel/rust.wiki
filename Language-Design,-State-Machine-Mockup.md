@@ -107,3 +107,7 @@ module DiskLogSystemInv {
   }
 
 ```
+
+In refinement proofs:
+- how to express interpretation functions?
+- how to express the refinement lemma?
