@@ -10,3 +10,6 @@
 
 [Distinct Mathematical Universe](Language-Design,-Mathematical-Universe)
 
+### State Machine (Refinement)
+
+[Early Mockup](Language-Design,-State-Machine-Mockup)
