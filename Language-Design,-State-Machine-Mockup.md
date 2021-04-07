@@ -94,7 +94,7 @@ module DiskLogSystemInv {
   }
 
   lemma InitImpliesInv(c, v)
-    requires init(c, v)
+    on init(c, v)
     ensures Inv(c, v)
   {
   }
