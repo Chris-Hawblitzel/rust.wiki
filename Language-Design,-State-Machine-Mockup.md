@@ -112,3 +112,7 @@ In refinement proofs:
 - how to express interpretation functions?
 - how to express the refinement lemma?
 [original example](https://github.com/splatlab/veribetrfs/blob/master/examples/tladafny-log/src/DiskLogSystemCrashSafeLogRefinement.dfy)
+
+Bryan questions:
+- It seems like many of the variables above don't have types.  Is the expectation that they will be inferred?
+- We had some preliminary discussion about this, but just to document it: I like Ivy's more imperative-style steps, since they make it (a) look more natural, and (b) makes it less likely that you accidentally leave all but one of the fields in the new state underspecified.
