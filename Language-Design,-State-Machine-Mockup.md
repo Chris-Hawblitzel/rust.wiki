@@ -111,3 +111,4 @@ module DiskLogSystemInv {
 In refinement proofs:
 - how to express interpretation functions?
 - how to express the refinement lemma?
+[original example](https://github.com/splatlab/veribetrfs/blob/master/examples/tladafny-log/src/DiskLogSystemCrashSafeLogRefinement.dfy)
