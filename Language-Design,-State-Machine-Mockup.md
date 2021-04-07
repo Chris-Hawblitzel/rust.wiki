@@ -101,7 +101,7 @@ module DiskLogSystemInv {
 
   lemma NextPreservesInv(c, v, v')
     requires Inv(c, s)
-    on step (c, v, v')
+    on step(c, v, v')
     ensures Inv(c, v')
   {
   }
