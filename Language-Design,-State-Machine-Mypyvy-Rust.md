@@ -79,7 +79,7 @@ mod disk_log_system_inv {
     // ...
 
     predicate memory_matches_disk
-    requires disk_is_valid_log(disk)
+    requires disk.disk_is_valid_log
     {
       forall idx: Index :: 0 <= idx.idx < |machine.log| && (
         || idx.idx < machine.stagedLength
