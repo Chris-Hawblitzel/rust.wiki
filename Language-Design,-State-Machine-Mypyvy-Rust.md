@@ -1,6 +1,6 @@
 Defining a state machine:
 
-```dafny
+```rust
 type Element
 type Log = seq<Element>
 
@@ -37,10 +37,54 @@ statemachine LogSpec {
 }
 ```
 
+Crash-safe log spec:
+
+```rust
+use LogSpec;
+
+struct CrashSafeLog {
+  persistent: LogSpec,
+  ephemeral: LogSpec, // two "copies" of the same state machine (state)
+}
+
+enum Step {
+  EphemeralMoveStep,
+  SyncStep,
+  CrashStep,
+}
+
+statemachine CrashSafeLog {
+  init
+  {
+    && persistent.init
+    && ephemeral == persistent
+  }
+
+  step ephemeral_move
+  affects ephemeral
+  {
+    // persistent' == persistent (implied)
+    && ephemeral.next
+  }
+
+  step sync
+  affects persistent
+  {
+    && persistent' == ephemeral
+    // ephemeral' == ephemeral (implied)
+  }
+
+  step crash
+  affects ephemeral
+  {
+    && ephemeral' == persistent
+  }
+}
+```
 
 Combined state machine:
 
-```dafny
+```rust
 use DiskLog;
 use Disk;
 
@@ -72,7 +116,8 @@ statemachine DiskLogSystem {
 ```
 
 Predicates (e.g. invariants):
-```dafny
+
+```rust
 mod disk_log_system_inv {
   with statemachine DiskLogSystem {
 
@@ -96,6 +141,7 @@ mod disk_log_system_inv {
       && staged_trails_log_length
       && memory_matches_disk
       && log_is_zero_length_when_unready
+      // ?? what if I need to refer to "this" (DiskLogSystem), e.g. to pass it as a parameter?
     }
 
     inv on init
@@ -110,3 +156,56 @@ mod disk_log_system_inv {
 
 ```
 
+Refinement:
+
+```
+use CrashSafeLog;
+use DiskLogSystem;
+use LogSpec;
+
+refine DiskLogSystem from CrashSafeLog {
+
+  // ...
+
+  pure fn abstract_disk(disk: DiskLog) -> LogSpec {
+    let log = if disk.is_valid_log {
+      extract_disk_prefix(disk, disk.blocks[DiskLog::SuperblockLBA].superblock.length)
+    } else {
+      []
+    };
+
+    LogSpec { log }
+  }
+
+  pure fn abstract_ephemeral(sys: DiskLogSystem) -> LogSpec {
+    if sys.machine.supersedes_disk {
+      LogSpec { log: sys.machine.log }
+    } else {
+      interpret_disk(sys.disk)
+    }
+  }
+
+  abstract // function DiskLogSystem -> CrashSafeLog (interpretation function)
+  {
+    CrashSafeLog {
+      persistent: abstract_disk(disk),
+      persistent: abstract_ephemeral(this), // ??: how to refer to "this" (DiskLogSystem)?
+    }
+  }
+
+  step query { // prove the refinement of the `query` step in DiskLogSystem
+    assert abstract.ephemeral.query; // use the interpretation function to get a CrashSafeLog, and invoke the query step on the `ephemeral` state machine
+    assert abstract.ephemeral_move; // use the interpretation function to get a CrashSafeLog, and invoke the `ephemeral_move` step
+  }
+
+  step flush { // prove the refinement of the `query` step in DiskLogSystem
+    assert abstract.sync;
+  }
+
+  step stutter {
+    assert abstract.ephemeral.stutter;
+    assert abstract.ephemeral_move;
+  }
+
+}
+```
