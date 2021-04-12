@@ -158,7 +158,7 @@ mod disk_log_system_inv {
 
 Refinement:
 
-```
+```rust
 use CrashSafeLog;
 use DiskLogSystem;
 use LogSpec;
