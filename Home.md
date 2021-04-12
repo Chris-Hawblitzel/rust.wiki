@@ -13,3 +13,5 @@
 ### State Machine (Refinement)
 
 [Early Mockup](Language-Design,-State-Machine-Mockup)
+
+[Mypyvy-inspired and Rust-inspired Mockup](Language-Design,-State-Machine-Mypyvy-Rust)
