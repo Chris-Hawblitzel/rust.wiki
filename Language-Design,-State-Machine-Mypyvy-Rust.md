@@ -47,12 +47,6 @@ struct CrashSafeLog {
   ephemeral: LogSpec, // two "copies" of the same state machine (state)
 }
 
-enum Step {
-  EphemeralMoveStep,
-  SyncStep,
-  CrashStep,
-}
-
 statemachine CrashSafeLog {
   init
   {
