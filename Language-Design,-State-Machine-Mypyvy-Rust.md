@@ -109,6 +109,21 @@ statemachine DiskLogSystem {
 }
 ```
 
+Alternative to `affects`:
+```rust
+  step sync
+  {
+    && x > 0  // precondition
+    && x := x - 1 // update
+    && y := * // havoc, means we're modifying y
+    && y' > x' // two-vocabulary assumptions about modified symbols
+    && a.b := 5 // nested update, change only a.b, but leave other fields of a intact
+    && a.arr[5] := 6 // nested array update
+    && z' = z + 1 // syntax error, only way to make z' available is to use z := ...
+  }
+  // questions: how do these compose? what about if-then-else, disjunctions, aliasing, etc
+```
+
 Predicates (e.g. invariants):
 
 ```rust
