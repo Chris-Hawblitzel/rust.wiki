@@ -109,7 +109,7 @@ statemachine DiskLogSystem {
 }
 ```
 
-Alternative to `affects`:
+Alternative using `:=`:
 ```rust
   step sync
   {
