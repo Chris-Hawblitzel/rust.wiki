@@ -218,7 +218,7 @@ mod disk_log_system_inv {
 
     inv on next
     {
-      // prove that the `crash` step preserves the invariant
+      // prove that steps preserve the invariant
     }
 ```
 
