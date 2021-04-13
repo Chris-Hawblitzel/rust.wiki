@@ -4,34 +4,30 @@ Defining a state machine:
 type Element
 type Log = seq<Element>
 
-struct Index {
-  qidx: int,
-}
-
 struct LogSpec {
   log: Log,
 }
 
 statemachine LogSpec {
-  init // acts as a function `LogSpec -> bool`
+  init predicate() // acts as a function `LogSpec -> bool`
   {
     log == []
   }
 
-  step query(idx: Index, result: Element) // acts as a function `(LogSpec, LogSpec) -> bool`
+  step twostate query(idx: nat, result: Element) // acts as a function `(LogSpec, LogSpec) -> bool`
   // no "affects" = no state changes
   {
-    && 0 <= idx.idx < |log|
-    && result == log[idx.idx]
+    && 0 <= idx < |log|
+    && result == log[idx]
   }
 
-  step append(element: Element)
+  step twostate append(element: Element)
   affects log
   {
     && log' == log + [element]
   }
 
-  step stutter()
+  step twostate stutter()
   {
   }
 }
@@ -48,31 +44,89 @@ struct CrashSafeLog {
 }
 
 statemachine CrashSafeLog {
-  init
+  init predicate()
   {
-    && persistent.init
+    && persistent.init()
     && ephemeral == persistent
   }
 
-  step ephemeral_move
+  step twostate ephemeral_move()
   affects ephemeral
   {
     // persistent' == persistent (implied)
-    && ephemeral.next
+    && next(ephemeral)
   }
 
-  step sync
-  affects persistent
+  twostate partial_sync()
+  affects ephemeral, persistent
   {
     && persistent' == ephemeral
+  }
+
+  step twostate sync()
+  affects persistent
+  {
+    && partial_sync // && persistent' == ephemeral
     // ephemeral' == ephemeral (implied)
   }
 
-  step crash
+  step twostate crash()
   affects ephemeral
   {
     && ephemeral' == persistent
   }
+}
+```
+
+```rust
+use log_spec::Log;
+
+struct DiskLog {
+  log: Log,
+  cached_superblock: CachedSuperblock,
+  staged_length: nat,
+}
+
+statemachine DiskLog {
+  init predicate() {
+    && log == []
+    && cached_superblock == CachedSuperblock::Unready
+    && staged_length == 0
+  }
+
+  predicate supersedes_disk()
+  {
+    && cached_superblock == CachedSuperblock::Ready
+    && cached_superblock.superblock.length <= |log|
+  }
+
+  // ?? disk_op is repeated for each step
+  step twostate query(disk_op: DiskOp, idx: nat, result: Element)
+  // affects nothing
+  {
+    && 0 <= idx < |log|
+    && result == log[idx]
+    && disk_op == DiskOp::NoDiskOp
+  }
+
+  step twostate fetch_element(disk_op: DiskOp, idx: Index, element: Element)
+  affects log, staged_length // but not cached_superblock
+  {
+    && cached_superblock == CachedSuperblock::Ready
+    && idx < cached_superblock.superblock.length
+    && |log| == idx
+    && disk_op == DiskOp::ReadOp(LBAType::index_to_lBA(idx), Log_sector(element))
+    && log' == log + [element]
+    // && cached_superblock' == cached_superblock (implied)
+    && staged_length' == |log'|
+  }
+  
+  step twostate stutter(disk_op: DiskOp)
+  {
+    && disk_op == DiskOp::NoDiskOp
+  }
+
+  // ?? does the implicit next need disk_op?
 }
 ```
 
@@ -88,26 +142,28 @@ struct DiskLogSystem {
 }
 
 statemachine DiskLogSystem {
-  init
+  init predicate()
   {
     && machine.mkfs(disk)
-    && machine.init
+    && machine.init()
   }
 
-  step machine(diskOp: DiskLog.DiskOp)
+  step twostate machine()
   affects disk, machine
   {
-    && disk.next // invoke steps of combined state machines
-    && machine.next
+    && next(disk) // invoke steps of combined state machines
+    && next(machine)
   }
 
-  step crash()
+  step twostate crash()
   affects machine
   {
-    && machine'.init
+    && machine'.init()
   }
 }
 ```
+
+---
 
 Alternative using `:=`:
 ```rust
@@ -124,6 +180,8 @@ Alternative using `:=`:
   // questions: how do these compose? what about if-then-else, disjunctions, aliasing, etc
 ```
 
+---
+
 Predicates (e.g. invariants):
 
 ```rust
@@ -132,7 +190,7 @@ mod disk_log_system_inv {
 
     // ...
 
-    predicate memory_matches_disk
+    predicate memory_matches_disk()
     requires disk.disk_is_valid_log
     {
       forall idx: Index :: 0 <= idx.idx < |machine.log| && (
@@ -143,26 +201,25 @@ mod disk_log_system_inv {
       )
     }
 
-    inv
+    inv predicate()
     {
-      && disk.disk_is_valid_log
-      && machine_persistent_when_ready_matches_disk_superblock
-      && staged_trails_log_length
-      && memory_matches_disk
-      && log_is_zero_length_when_unready
+      && disk.disk_is_valid_log()
+      && machine_persistent_when_ready_matches_disk_superblock()
+      && staged_trails_log_length()
+      && memory_matches_disk()
+      && log_is_zero_length_when_unready()
       // ?? what if I need to refer to "this" (DiskLogSystem), e.g. to pass it as a parameter?
     }
 
-    inv on init
+    inv on init()
     {
       // prove that init produces a state that satisfies the invariant
     }
 
-    inv on crash
+    inv on next
     {
       // prove that the `crash` step preserves the invariant
     }
-
 ```
 
 Refinement:
@@ -172,49 +229,63 @@ use CrashSafeLog;
 use DiskLogSystem;
 use LogSpec;
 
-refine DiskLogSystem from CrashSafeLog {
+mod disk_log_system_refines_crash_safe_log {
+  refine DiskLogSystem from CrashSafeLog {
 
-  // ...
+    // ...
 
-  pure fn abstract_disk(disk: DiskLog) -> LogSpec {
-    let log = if disk.is_valid_log {
-      extract_disk_prefix(disk, disk.blocks[DiskLog::SuperblockLBA].superblock.length)
-    } else {
-      []
-    };
+    pure fn abstract_disk(disk: DiskLog) -> LogSpec {
+      let log = if disk.is_valid_log {
+        extract_disk_prefix(disk, disk.blocks[DiskLog::SuperblockLBA].superblock.length)
+      } else {
+        []
+      };
 
-    LogSpec { log }
-  }
-
-  pure fn abstract_ephemeral(sys: DiskLogSystem) -> LogSpec {
-    if sys.machine.supersedes_disk {
-      LogSpec { log: sys.machine.log }
-    } else {
-      interpret_disk(sys.disk)
+      LogSpec { log }
     }
-  }
 
-  abstract // function DiskLogSystem -> CrashSafeLog (interpretation function)
-  {
-    CrashSafeLog {
-      persistent: abstract_disk(disk),
-      persistent: abstract_ephemeral(this), // ??: how to refer to "this" (DiskLogSystem)?
+    pure fn abstract_ephemeral(sys: DiskLogSystem) -> LogSpec {
+      if sys.machine.supersedes_disk {
+        LogSpec { log: sys.machine.log }
+      } else {
+        interpret_disk(sys.disk)
+      }
     }
-  }
 
-  step query { // prove the refinement of the `query` step in DiskLogSystem
-    assert abstract.ephemeral.query; // use the interpretation function to get a CrashSafeLog, and invoke the query step on the `ephemeral` state machine
-    assert abstract.ephemeral_move; // use the interpretation function to get a CrashSafeLog, and invoke the `ephemeral_move` step
-  }
+    abstract // function DiskLogSystem -> CrashSafeLog (interpretation function)
+    {
+      CrashSafeLog {
+        persistent: abstract_disk(disk),
+        persistent: abstract_ephemeral(this), // ??: how to refer to "this" (DiskLogSystem)?
+      }
+    }
 
-  step flush { // prove the refinement of the `query` step in DiskLogSystem
-    assert abstract.sync;
-  }
+    on next { // prove the refinement
+      match next {
+        case step machine() => {
+          match machine.next {
+            case step query(disk_op: DiskOp, idt: nat, result: Element) => {
+              // use the interpretation function to get a CrashSafeLog, and invoke the query step on the `ephemeral` state machine
+              assert abstract().ephemeral.query(); 
+              // use the interpretation function to get a CrashSafeLog, and invoke the `ephemeral_move` step
+              assert abstract().ephemeral_move(); 
+            }
+            case step flush(disk_op: DiskOp) => {
+              assert abstract.sync();
+            }
+            case step stutter(disk_op: DiskOp) => {
+              assert abstract.ephemeral.stutter();
+              assert abstract.ephemeral_move();
+            }
+          }
+        }
+        case step crash => {
+          // ...
+        }
+      }
+    }
 
-  step stutter {
-    assert abstract.ephemeral.stutter;
-    assert abstract.ephemeral_move;
   }
-
 }
 ```
+
