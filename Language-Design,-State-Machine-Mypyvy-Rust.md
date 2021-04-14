@@ -289,3 +289,4 @@ mod disk_log_system_refines_crash_safe_log {
 }
 ```
 
+* We use a labeling mechanism to ensure that no cheating occurs on the state machine refinement (UIOp): we discussed whether we should have specialised syntax for it, and decided we should hold off to start, because we have not settled on a specific style for this yet (IronFleet and Veribetrfs are different in this regard, I believe).
