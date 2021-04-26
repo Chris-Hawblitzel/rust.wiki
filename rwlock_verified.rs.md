@@ -275,7 +275,7 @@ impl<T> RWLock<T> {
       let r = atomic self.rc.load(Ordering::SeqCst) acquire (rc_token) {
         if rc == 0 {
           atomic self.central_token.open() acquire (central_token) {
-            rc_token, central_token, cell_token = RWLockProtocol::transition_exc_finish(rc_token, central_token);
+            rc_token, central_token, cell_token = RWLockProtocol::transition_exc_finish(rc_token, central_token, pending_handle);
             release central_token;
           }
         }
