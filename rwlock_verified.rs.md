@@ -193,6 +193,9 @@ impl<T> RWLock<T> {
 
     // Keep in mind the token is "ghost".
 
+    // cell: VerifiedCell<T>
+    // token: Token<VerifiedCellValue<T>>
+
     let (cell, token) = VerifiedCell::new(t);
 
     // Instantiate an RWLockProtocol to manage access to the 'cell token'.
