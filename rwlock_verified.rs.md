@@ -199,10 +199,10 @@ impl<T> RWLock<T> {
 
     let ghost rwlock_protocol_token = PCMExtensionCreate(token,
           PhysExcHandle(false)
-        · PhysRcHandle(0)
+        · PhysRcHandle(0) // · represents the monoidal binary operator
         · CentralHandle(CentralState{
             logical_exc: false,
-            phys_rc: 0,
+            logical_rc: 0,
             held_value: Some(token.value()),
           }));
 
@@ -214,7 +214,7 @@ impl<T> RWLock<T> {
         PhysRcHandle(0),
         CentralHandle(CentralState{
             logical_exc: false,
-            phys_rc: 0,
+            logical_rc: 0,
             held_value: Some(token.value()),
           }));
 
