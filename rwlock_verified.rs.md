@@ -7,7 +7,7 @@
 
 // Let's assume we have some basic primitives for manipulating ghost state:
 
-use galvanize::Invariant;
+use galvanize::GhostTokenStore;
 use galvanize::PCM;
 use galvanize::PCMExtension;
 
