@@ -18,8 +18,8 @@
 
 ### Concurrency
 
-[RWLock.dfy](RWLock.dfy) (also here: https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/RWLock.dfy)
+[RWLock.dfy](https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/RWLock.dfy)
 
-[rwlock_unverified.rs](rwlock_unverified.rs)
+[rwlock_unverified.rs](https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/rwlock_unverified.rs)
 
-[rwlock_verified.rs](rwlock_verified.rs)
+[rwlock_verified.rs](https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/rwlock_verified.rs)
