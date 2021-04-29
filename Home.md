@@ -1,5 +1,9 @@
 ## Design and project goals: [[Goals]]
 
+## Design/Implementation
+
+[Three kinds of code: specification, proof, and executable](Three-kinds-of-code-...-specification,-proof,-and-executable)
+
 ## Language Design
 
 [Google Doc](https://docs.google.com/document/d/1aKpF5_f7a8jyOL7rRdjIOj9Cem1uRYl8ahB8yHCFDgQ/edit)
