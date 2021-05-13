@@ -263,15 +263,15 @@ Assume a mapping from struct/enumeration names S/U to definitions s/u:
   S1 -> s1, …, Sm -> sm
   U1 -> u1, …, Un -> un
 
-Typing environment
-  m ; G = x1: m1 t1 … xn: mn tn
+Typing environment m ; G
+where G = x1: m1 t1, ..., xn: mn tn
 
-Typing rules G |- e : m t
+Typing rules m ; G |- e : m' t
 
-G |- e : m t
-m <= m'
-------------- ("subsumption rule")
-G |- e : m' t
+m ; G |- e : m1 t
+m1 <= m2
+----------------- ("subsumption rule")
+m ; G |- e : m2 t
 
 m ; G, x : mx tx |- x : LUB(m, mx) tx
 
@@ -327,7 +327,7 @@ for each 1 <= i <= k:
   G' = G, x1: LUB(me, m1) t1, …, xj: LUB(me, mj) tj
   m' ; G' |- ei : mb t
 -----------------------------------------------------
-match e {p1 => e1, …, pk => ek} : mb t
+m ; G |- match e {p1 => e1, …, pk => ek} : mb t
 ```
 
 The pattern match rule (`match e {…}`) contains some subtleties.
