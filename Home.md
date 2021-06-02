@@ -16,6 +16,8 @@
 
 [Distinct Mathematical Universe](Language-Design,-Mathematical-Universe)
 
+[Parser References](Language-Design,-Parser-References)
+
 ### State Machine (Refinement)
 
 [Early Mockup](Language-Design,-State-Machine-Mockup)
