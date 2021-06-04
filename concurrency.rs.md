@@ -32,7 +32,7 @@ struct S {
 // S::Inv is constructed automatically from the macros
 // fn Inv(&self) -> bool {
 //   (forall v :: self.mutex.inv(v) <==> v_inv(v))
-//   && (forall v, i :: self.more_mutexes[i].inv(v) <==> vi_inv(v))
+//   && (forall v, i :: self.more_mutexes[i].inv(v) <==> vi_inv(v, i))
 // }
 //
 // The ability to construct an `Inv` predicate isn't restricted in its usefulness
