@@ -1,3 +1,5 @@
+This is just a smattering of sketches for possible syntax in a future version of verified rust that considers concurrency. Based off of trying to reduce boilerplate in the idioms I've found while working on concurrent-linear-dafny.
+
 ```rust
 // For dealing with mutexes / atomics, you have to attach invariants
 // and it looks really unpleasant:
