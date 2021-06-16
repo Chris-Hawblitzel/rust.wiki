@@ -56,7 +56,7 @@ impl<T> DoublyLinkedList<T> {
     // I'm assuming with this methodology that Cell::get is modified to take
     // a ghost heap as a parameter.
     // The specification of `cell.get(heap)` is that it returns `heap[cell]`.
-    match self.head.get(ghost_heap) {
+    match self.head.get(&self.ghost_heap) {
       None => { assert!(false); }
       Some(node) => node.value
     }
