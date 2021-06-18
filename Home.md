@@ -33,3 +33,9 @@
 [rwlock_verified.rs](https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/rwlock_verified.rs)
 
 [concurrency.rs](concurrency.rs)
+
+### Related work
+
+[Automatic Rust verification tools as of 2021](https://alastairreid.github.io/automatic-rust-verification-tools-2021/)
+
+[Rust Verification Workshop](https://sites.google.com/view/rustverify2021)
