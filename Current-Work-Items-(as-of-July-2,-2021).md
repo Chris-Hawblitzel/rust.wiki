@@ -15,7 +15,7 @@
 # Small-Medium Items
 - Mutually recursive functions [Bryan]
 	- SCC computation, so we don't need functions topologically sorted in the file
-- Pattern matching [Is Andrea doing this?]
+- Pattern matching [Andrea]
 - Hoist statements out of expressions
 - Currently not handling variable shadowing
 - Collections
