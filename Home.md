@@ -6,6 +6,8 @@
 
 [Equality and references support and encoding](Language-Design,-Equality-and-References)
 
+[[Current Work Items (as of July 2, 2021)]]
+
 ## Language Design
 
 [Google Doc](https://docs.google.com/document/d/1aKpF5_f7a8jyOL7rRdjIOj9Cem1uRYl8ahB8yHCFDgQ/edit)
