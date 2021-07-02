@@ -6,6 +6,7 @@
 	- Keeping Rust-like syntax
 	- Ideally via parser generator
 		- Ideally in Rust
+- Datatypes, and (mutable) references [Andrea, design doc: https://github.com/Chris-Hawblitzel/rust/wiki/Language-Design,-Equality-and-References]
 - Traits
 	- Needs design work
 - Inout [Andrea]
@@ -20,7 +21,6 @@
 - Currently not handling variable shadowing
 - Collections [if you pick this up, talk to Andrea about the `View` trait]
 	- Vec, Seq, HashSet, Map
-	- Do datatypes + generics work?
 - Modules + datatype hiding
 	- Datatype with all private fields should be abstract type elsewhere
 	- Per module verification
