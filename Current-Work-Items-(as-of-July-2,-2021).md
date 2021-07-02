@@ -6,10 +6,9 @@
 	- Keeping Rust-like syntax
 	- Ideally via parser generator
 		- Ideally in Rust
-- Datatypes, and (mutable) references [Andrea, [design doc](Language-Design,-Equality-and-References)]
+- Datatypes, and (mutable) references (inout) [Andrea, [design doc](Language-Design,-Equality-and-References)]
 - Traits
 	- Needs design work
-- Inout [Andrea]
 - Module functors?
 	- Do in our own language and then encode in Rust?
 
