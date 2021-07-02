@@ -27,7 +27,7 @@
 
 # Long-Term
 - Interactive debugging
-
+- Decreases for `while` loops
 
 
 
