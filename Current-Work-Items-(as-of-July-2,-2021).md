@@ -18,7 +18,7 @@
 - Pattern matching [Andrea]
 - Hoist statements out of expressions
 - Currently not handling variable shadowing
-- Collections
+- Collections [if you pick this up, talk to Andrea about the `View` trait]
 	- Vec, Seq, HashSet, Map
 	- Do datatypes + generics work?
 - Modules + datatype hiding
