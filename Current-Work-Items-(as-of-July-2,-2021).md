@@ -6,7 +6,7 @@
 	- Keeping Rust-like syntax
 	- Ideally via parser generator
 		- Ideally in Rust
-- Datatypes, and (mutable) references [Andrea, design doc: https://github.com/Chris-Hawblitzel/rust/wiki/Language-Design,-Equality-and-References]
+- Datatypes, and (mutable) references [Andrea, [design doc](Language-Design,-Equality-and-References)]
 - Traits
 	- Needs design work
 - Inout [Andrea]
