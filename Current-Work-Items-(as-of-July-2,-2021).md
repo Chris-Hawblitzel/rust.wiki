@@ -27,6 +27,6 @@
 # Long-Term
 - Interactive debugging
 - Decreases for `while` loops
-
+- Benchmark performance and pick a reasonable multiplier when setting Z3's `rlimit`.
 
 
