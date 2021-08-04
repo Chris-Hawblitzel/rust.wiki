@@ -354,6 +354,73 @@ which would naively result in ill-formed Rust code.
 To prevent this ill-formed code, such a match is instead erased into an if-else-if…-else expression,
 where the condition of each `if` is a non-deterministic bool.
 
+## Erasure
+We can't simply replace spec expressions with `()`.  The issue is that spec expressions may contain executable subexpressions with side effects, and these subexpressions can't be erased.  For example, we need to allow `let spec_x = exec_fun(…) in ...`, where an executable function `exec_fun` returns a spec result, which is stored in a spec variable `spec_x`.   (Note that we can still replace `requires/ensures/invariant` with `()` and spec function bodies with `()` -- the mode checker ensures that these don't contain executable subexpressions.)
+
+We can define an erasure procedure for an expression `e` that depends on whether `e` is expected to be spec or exec, which at the top-level is defined by the mode of the enclosing function.
+
+Let `EXEC(e)` mean recursively erase ghost terms inside `e`, where `e` is expected to be exec.
+Let `SPEC(e)` mean recursively erase ghost terms inside `e`, where `e` is expected to be spec.
+
+We can't just define `SPEC(e) = ()` because `e` may contain subexpressions with side effects.  But we can define things so that `SPEC(e)` always returns `()` at the end, after calling any executable functions:
+```
+EXEC(n) = n
+EXEC(e1 + e2) = EXEC(e1) + EXEC(e2)
+EXEC(e1; e2) = EXEC(e1); EXEC(e2)
+EXEC(spec_x) = ()
+EXEC(exec_x) = exec_x
+EXEC(let spec_x = e1 in e2) = SPEC(e1); EXEC(e2)
+EXEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in EXEC(e2)
+EXEC(spec_fun(...spec_arg...)) = ...; SPEC(spec_arg); ...; ()
+EXEC(spec_fun(...exec_arg...)) = ...; EXEC(exec_arg); ...; ()
+EXEC(exec_fun(...spec_arg...)) = exec_fun(...SPEC(spec_arg)...)
+EXEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...)
+ 
+SPEC(n) = ()
+SPEC(e1 + e2) = SPEC(e1); SPEC(e2)
+SPEC(e1; e2) = SPEC(e1); SPEC(e2)
+SPEC(spec_x) = ()
+SPEC(exec_x) = ()
+SPEC(let spec_x = e1 in e2) = SPEC(e1); SPEC(e2)
+SPEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in SPEC(e2)
+SPEC(spec_fun(...spec_arg...)) = ...; SPEC(spec_arg); ...; ()
+SPEC(spec_fun(...exec_arg...)) = ...; EXEC(exec_arg); ...; ()
+SPEC(exec_fun(...spec_arg...)) = exec_fun(...SPEC(spec_arg)...); ()
+SPEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...); ()
+```
+
+In all of the various `*_fun` cases, the distinction between `spec_arg` and `exec_arg` is based on the mode of the function's corresponding formal argument.  
+
+For the definitions above, we don't need any communication between the mode checker and erasure.  If we reach the point of inferring modes for variables or for matches, then we'll need to pass info along from the mode checker.
+
+It's also possible that the mode rules should be more strict, and not allow exec nested inside spec except for the case of `let spec_x = …exec… in …`.  In that case, the rules above would become:
+```
+EXEC(n) = n
+EXEC(e1 + e2) = EXEC(e1) + EXEC(e2)
+EXEC(e1; e2) = EXEC(e1); EXEC(e2)
+EXEC(spec_x) = ()
+EXEC(exec_x) = exec_x
+EXEC(let spec_x = e1 in e2) = SPEC(e1); EXEC(e2)
+EXEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in EXEC(e2)
+EXEC(spec_fun(...spec_arg...)) = ()
+EXEC(spec_fun(...exec_arg...)) = ()
+EXEC(exec_fun(...spec_arg...)) = exec_fun(...()...)
+EXEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...)
+ 
+SPEC(n) = ()
+SPEC(e1 + e2) = SPEC(e1); SPEC(e2)
+SPEC(e1; e2) = SPEC(e1); SPEC(e2)
+SPEC(spec_x) = ()
+SPEC(exec_x) = ()
+SPEC(let spec_x = e1 in e2) = SPEC(e1); SPEC(e2)
+SPEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in SPEC(e2)
+SPEC(spec_fun(...spec_arg...)) = ()
+SPEC(spec_fun(...exec_arg...)) = ()
+SPEC(exec_fun(...spec_arg...)) = exec_fun(...()...); ()
+SPEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...); ()
+```
+For now, the plan is to go with the first set of rules, to allow more flexibility for the programmer.
+
 ## Possible future extension: multi-mode functions
 
 The rules above prohibit a specification from calling an `exec` function.
