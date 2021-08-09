@@ -91,5 +91,5 @@ method BigLoop(x:int)
   // Do a bit more work
 }
 ```
-
+NOTE: It seems like Dust might [already be doing this](https://github.com/Chris-Hawblitzel/rust/blob/f02c81e6efe374c511d80059dd56ad187504783b/verify/vir/src/sst_to_air.rs#L378).
 
