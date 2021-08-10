@@ -45,11 +45,11 @@ Error: Assertion violation
 
 > ? m
 
-{ @k -> 22 }
+{ 42 -> 22 }
 
 > ? key
 
-  @k
+  42
 
 > ? msg
 
@@ -153,8 +153,8 @@ Error: Assertion violation
 
 > locals
 
-h0 -> Left(@x, @y)
-h1 -> Right(@a, @b)
+h0 -> Left(0, 1)
+h1 -> Right(0, 1)
 ```
 
 
