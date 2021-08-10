@@ -72,7 +72,7 @@ lemma GoodMany(m:Many)
 }
 ```
 
-Often it seems to improve Z3 performance to consider a loop body separately from its surrounding context, and being able to do so without factoring out the body or retyping all of the invariants would be convenient.
+Often it seems to improve Z3 performance to consider a loop body separately from its surrounding context, and being able to do so without factoring out the body or retyping all of the invariants would be convenient.  Dust, in fact, [already does this automatically](https://github.com/Chris-Hawblitzel/rust/blob/f02c81e6efe374c511d80059dd56ad187504783b/verify/vir/src/sst_to_air.rs#L378).  One consequence, however, is that the loop invariants need to mention everything needed by the body.  The body *does not* inherit ambient information, e.g., from the `requires` clauses.
 ```
 method BigLoop(x:int)
   requires x > 42
@@ -80,7 +80,7 @@ method BigLoop(x:int)
 {
   // Do some work
   var i := 0;
-  while (i < x*x) {:split_body} // Proves loop body via a separate query
+  while (i < x*x) 
     invariant I1
     invariant I2
     ...
@@ -91,5 +91,5 @@ method BigLoop(x:int)
   // Do a bit more work
 }
 ```
-NOTE: It seems like Dust might [already be doing this](https://github.com/Chris-Hawblitzel/rust/blob/f02c81e6efe374c511d80059dd56ad187504783b/verify/vir/src/sst_to_air.rs#L378).
+
 
