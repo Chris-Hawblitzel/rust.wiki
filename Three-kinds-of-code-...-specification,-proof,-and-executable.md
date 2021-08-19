@@ -355,71 +355,142 @@ To prevent this ill-formed code, such a match is instead erased into an if-else-
 where the condition of each `if` is a non-deterministic bool.
 
 ## Erasure
-We can't simply replace spec expressions with `()`.  The issue is that spec expressions may contain executable subexpressions with side effects, and these subexpressions can't be erased.  For example, we need to allow `let spec_x = exec_fun(…) in ...`, where an executable function `exec_fun` returns a spec result, which is stored in a spec variable `spec_x`.   (Note that we can still replace `requires/ensures/invariant` with `()` and spec function bodies with `()` -- the mode checker ensures that these don't contain executable subexpressions.)
 
-We can define an erasure procedure for an expression `e` that depends on whether `e` is expected to be spec or exec, which at the top-level is defined by the mode of the enclosing function.
+After mode checking, type checking, and SMT verification, we erase `spec` code.
+After lifetime checking, we also erase `proof` code.
+This way, only `exec` expressions remain for the Rust compiler to compile.
+Note that expressions can contain mixtures of `spec`, `proof`, and `exec` code.
+For example, if `e` is an argument to a function that expects a `spec` parameter,
+`e` might contain some `exec` code that must be compiled for its side effects,
+even though the ultimate result of evaluating `e` is an erased `spec` value.
+(Note that the mode checker already prohibits `exec` subexpressions from
+appearing inside `spec`/`proof` function bodies and `requires/ensures/invariant`,
+so these can be always be entirely erased before compilation.
+We might consider making the mode checker even more strict,
+so that, for example, a `spec` argument could not contain `exec` code inside it.)
 
-Let `EXEC(e)` mean recursively erase ghost terms inside `e`, where `e` is expected to be exec.
-Let `SPEC(e)` mean recursively erase ghost terms inside `e`, where `e` is expected to be spec.
+Let `ERASE(m_keep, m_expect, e)` be the result of performing erasure on `e`.
+More specifically:
+- `ERASE(exec, m_expect, e)` is the result of erasing all `spec` and `proof` code from `e`, keeping only the `exec` code
+- `ERASE(proof, m_expect, e)` is the result of erasing all `spec` code from `e`, keeping only the `exec` and `proof` code
+- `ERASE(spec, m_expect, e)` erases nothing, and just returns `e`
 
-We can't just define `SPEC(e) = ()` because `e` may contain subexpressions with side effects.  But we can define things so that `SPEC(e)` always returns `()` at the end, after calling any executable functions:
+`m_expect` specifies what mode of value we expect `e` to produce.  If `m_expect = exec`, we expect `e` to produce an `exec` value, so we can't erase the generated value.  If `m_expect = proof` or `m_expect = spec`, we may be able to erase the generated value.  For example, `ERASE(_, exec, 99) = 99`, but `ERASE(exec, spec, 99) = ()`.  In the latter case, we erase the value `99` because the value will be used as a `spec` value, and `spec` values are being erased.  This can happen, for example, in the expression `F(99)` if `F` expects an argument of mode `spec`.
+
+Note: `ERASE` may produce expressions like `(); ()` or matches with all cases returning `()`.  These can easily be further simplified.
+
 ```
-EXEC(n) = n
-EXEC(e1 + e2) = EXEC(e1) + EXEC(e2)
-EXEC(e1; e2) = EXEC(e1); EXEC(e2)
-EXEC(spec_x) = ()
-EXEC(exec_x) = exec_x
-EXEC(let spec_x = e1 in e2) = SPEC(e1); EXEC(e2)
-EXEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in EXEC(e2)
-EXEC(spec_fun(...spec_arg...)) = ...; SPEC(spec_arg); ...; ()
-EXEC(spec_fun(...exec_arg...)) = ...; EXEC(exec_arg); ...; ()
-EXEC(exec_fun(...spec_arg...)) = exec_fun(...SPEC(spec_arg)...)
-EXEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...)
- 
-SPEC(n) = ()
-SPEC(e1 + e2) = SPEC(e1); SPEC(e2)
-SPEC(e1; e2) = SPEC(e1); SPEC(e2)
-SPEC(spec_x) = ()
-SPEC(exec_x) = ()
-SPEC(let spec_x = e1 in e2) = SPEC(e1); SPEC(e2)
-SPEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in SPEC(e2)
-SPEC(spec_fun(...spec_arg...)) = ...; SPEC(spec_arg); ...; ()
-SPEC(spec_fun(...exec_arg...)) = ...; EXEC(exec_arg); ...; ()
-SPEC(exec_fun(...spec_arg...)) = exec_fun(...SPEC(spec_arg)...); ()
-SPEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...); ()
-```
+Types, patterns, and expressions
+  t = ... | ()
+  e = ... | () | e; e | if * then e else e
 
-In all of the various `*_fun` cases, the distinction between `spec_arg` and `exec_arg` is based on the mode of the function's corresponding formal argument.  
 
-For the definitions above, we don't need any communication between the mode checker and erasure.  If we reach the point of inferring modes for variables or for matches, then we'll need to pass info along from the mode checker.
+Erasure in types
 
-It's also possible that the mode rules should be more strict, and not allow exec nested inside spec except for the case of `let spec_x = …exec… in …`.  In that case, the rules above would become:
+If m <= m_keep
+  ERASE(m_keep, m t) = m t
+Otherwise
+  ERASE(m_keep, m t) = ()
+
+Let f = mf (m1 t1, …, mj tj) -> m0 t0
+Let f' = mf (ERASE(m_keep, m1 t1), ..., ERASE(m_keep, mj tj)) -> ERASE(m_keep, m0 t0)
+If mf <= m_keep
+  ERASE(m_keep, F -> f) = F -> f'
+Otherwise
+  ERASE(m_keep, F -> f) = {}
+
+Let s = (m1 t1, …, mj tj)
+Let s' = (ERASE(m_keep, m1 t1), ..., ERASE(m_keep, mj tj))
+ERASE(m_keep, s) = s'
+
+Let u = (s1, …, sk)
+Let u' = (ERASE(m_keep, s1), …, ERASE(m_keep, sk))
+ERASE(m_keep, u) = u'
+
+
+Erasure in expressions
+
+ERASE(m_keep, m_expect, ()) = ()
+
+If m_expect <= m_keep
+  ERASE(m_keep, m_expect, n) = n
+Otherwise
+  ERASE(m_keep, m_expect, n) = ()
+
+Let e1' = ERASE(m_keep, m_expect, e1)
+Let e2' = ERASE(m_keep, m_expect, e2)
+If m_expect <= m_keep
+  ERASE(m_keep, m_expect, e1 + e2) = e1' + e2'
+Otherwise
+  ERASE(m_keep, m_expect, e1 + e2) = e1'; e2'
+
+(note: the value of e1 is discarded, so we have minimal expectations of it, so we set m_expect = spec for e1)
+Let e1' = ERASE(m_keep, spec, e1)
+Let e2' = ERASE(m_keep, m_expect, e2)
+ERASE(m_keep, m_expect, e1; e2) = e1'; e2'
+
+Let x: mx tx
+If mx <= m_keep and m_expect <= m_keep
+  ERASE(m_keep, m_expect, x) = x
+Otherwise
+  ERASE(m_keep, m_expect, x) = ()
+
+Let ex' = ERASE(m_keep, mx, ex)
+Let eb' = ERASE(m_keep, m_expect, eb)
+If mx <= m_keep then
+  ERASE(m_keep, m_expect, let x: mx tx = ex in eb) = let x: mx tx = ex' in eb'
+Otherwise
+  ERASE(m_keep, m_expect, let x: mx tx = ex in eb) = ex'; eb'
+
+Let F -> f
+Let f = mf (m1 t1, …, mj tj) -> m0 t0
+Let e1' = ERASE(m_keep, m1, e1), …, ej' = ERASE(m_keep, mj, ej)
+If mf <= m_keep
+  If m_expect <= m_keep
+    ERASE(m_keep, m_expect, F(e1, …, ej)) = F(e1', …, ej')
+  Otherwise
+    ERASE(m_keep, m_expect, F(e1, …, ej)) = F(e1', …, ej'); ()
+Otherwise
+  ERASE(m_keep, m_expect, F(e1, …, ej)) = e1'; …; ej'; ()
+
+Let S -> (m1 t1, …, mj tj)
+Let e1' = ERASE(m_keep, LUB(m_expect, m1), e1), …, ej' = ERASE(m_keep, LUB(m_expect, mj), ej)
+If m_expect <= m_keep
+  ERASE(m_keep, m_expect, S(e1, …, ej)) = S(e1', …, ej')
+Otherwise
+  ERASE(m_keep, m_expect, S(e1, …, ej)) = e1'; …; ej'; ()
+
+Let S -> (m1 t1, …, mj tj)
+Let e' = ERASE(m_keep, m_expect, e)
+If mf <= m_keep and m_expect <= m_keep
+  ERASE(m_keep, m_expect, e.i) = e'.i
+Otherwise
+  ERASE(m_keep, m_expect, e.i) = e'; ()
+
+Let U -> (s1, …, sk)
+Let si = (m1 t1, …, tj tj)
+Let e1' = ERASE(m_keep, LUB(m_expect, m1), e1), …, ej' = ERASE(m_keep, LUB(m_expect, mj), ej)
+If m_expect <= m_keep
+  ERASE(m_keep, m_expect, U.i(e1, …, ej)) = U.i(e1', …, ej')
+Otherwise
+  ERASE(m_keep, m_expect, U.i(e1, …, ej)) = e1'; …; ej'; ()
+
+Let e : me U
+Let e' = ERASE(m_keep, me, e')
+Let e1' = ERASE(m_keep, m_expect, e1), …, ek' = ERASE(m_keep, m_expect, ek)
+If me = exec
+  ERASE(m_keep, m_expect, match e {p1 => e1, …, pk => ek}) = match e' {p1 => e1', …, pk => ek'}
+Otherwise
+  If m_expect = exec
+    This case should not happen; the mode checker should have already disallowed it
+  Otherwise
+    If m_keep = exec (note: exec code in cases is disallowed when me in {proof, spec}, so there's no exec code to keep in the cases)
+      ERASE(m_keep, m_expect, match e {p1 => e1, …, pk => ek}) = e'
+    If me = spec and m_keep = proof
+      ERASE(m_keep, m_expect, match e {p1 => e1, …, pk => ek}) = e'; if * then e1' else if * then … else ek'
+    Otherwise
+      ERASE(m_keep, m_expect, match e {p1 => e1, …, pk => ek}) = match e' {p1 => e1', …, pk => ek'}
 ```
-EXEC(n) = n
-EXEC(e1 + e2) = EXEC(e1) + EXEC(e2)
-EXEC(e1; e2) = EXEC(e1); EXEC(e2)
-EXEC(spec_x) = ()
-EXEC(exec_x) = exec_x
-EXEC(let spec_x = e1 in e2) = SPEC(e1); EXEC(e2)
-EXEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in EXEC(e2)
-EXEC(spec_fun(...spec_arg...)) = ()
-EXEC(spec_fun(...exec_arg...)) = ()
-EXEC(exec_fun(...spec_arg...)) = exec_fun(...()...)
-EXEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...)
- 
-SPEC(n) = ()
-SPEC(e1 + e2) = SPEC(e1); SPEC(e2)
-SPEC(e1; e2) = SPEC(e1); SPEC(e2)
-SPEC(spec_x) = ()
-SPEC(exec_x) = ()
-SPEC(let spec_x = e1 in e2) = SPEC(e1); SPEC(e2)
-SPEC(let exec_x = e1 in e2) = let exec_x = EXEC(e1) in SPEC(e2)
-SPEC(spec_fun(...spec_arg...)) = ()
-SPEC(spec_fun(...exec_arg...)) = ()
-SPEC(exec_fun(...spec_arg...)) = exec_fun(...()...); ()
-SPEC(exec_fun(...exec_arg...)) = exec_fun(...EXEC(exec_arg)...); ()
-```
-For now, the plan is to go with the first set of rules, to allow more flexibility for the programmer.
 
 ## Possible future extension: multi-mode functions
 
