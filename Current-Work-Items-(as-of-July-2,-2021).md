@@ -24,6 +24,7 @@
 	- Datatype with all private fields should be abstract type elsewhere
 	- Per module verification
 - Make it easier to add comments to AIR; e.g., in func_to_air.rs, it would be nice to be able to add comments to the various emitted axioms, but we don't have an `air_context` available to use
+- Make sure Dust has easy access to Z3 bit-vector reasoning; maybe autogenerate some of the Verve-style encoding?
 
 # Long-Term
 - Interactive debugging
