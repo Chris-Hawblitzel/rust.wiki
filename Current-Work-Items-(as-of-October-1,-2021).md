@@ -25,11 +25,13 @@
 	- Datatype with all private fields should be abstract type elsewhere
 	- Per module verification
 - [ ] Make it easier to add comments to AIR; e.g., in func_to_air.rs, it would be nice to be able to add comments to the various emitted axioms, but we don't have an `air_context` available to use
-- [ ] Make sure Dust has easy access to Z3 bit-vector reasoning; maybe autogenerate some of the Verve-style encoding? [Bryan, Yi, Chanee]
+- [ ] Make sure Dust has easy access to Z3 bit-vector reasoning; maybe autogenerate some of the Verve-style encoding? [Bryan, Yi, Chanhee]
 - [x] Better error messages when failing an assert [Bryan]
+- [ ] CI [Chanhee]
+- [ ] IDE integration [Chanhee]
 
 # Long-Term
-- [ ] Interactive debugging [Bryan, Yi, Chanee]
+- [ ] Interactive debugging [Bryan, Yi, Chanhee]
 - [ ] Decreases for `while` loops
 - [ ] Benchmark performance and pick a reasonable multiplier when setting Z3's `rlimit`.
 
