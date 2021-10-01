@@ -20,7 +20,7 @@
 - [x] Mutually recursive functions [Bryan]
 	- SCC computation, so we don't need functions topologically sorted in the file
 - [ ] Pattern matching [Andrea]
-- [ ] Hoist statements out of expressions
+- [X] Hoist statements out of expressions
 - [ ] Currently not handling variable shadowing
 - [ ] Collections [if you pick this up, talk to Andrea about the `View` trait]
 	- Vec, Seq, HashSet, Map
