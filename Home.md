@@ -20,6 +20,10 @@
 
 [Parser References](Language-Design,-Parser-References)
 
+[Structuring Proofs](Language-Design,-Proof-structures)
+
+[Debugger Use Cases](Debugger,-Example-use-cases)
+
 ### State Machine (Refinement)
 
 [Early Mockup](Language-Design,-State-Machine-Mockup)
