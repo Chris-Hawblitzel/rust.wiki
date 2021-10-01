@@ -30,6 +30,8 @@
 
 [Mypyvy-inspired and Rust-inspired Mockup](Language-Design,-State-Machine-Mypyvy-Rust)
 
+[Refinement via Rust Traits](State-Machine-Verification-via-Rust-Traits)
+
 ### Concurrency
 
 [RWLock.dfy](https://github.com/splatlab/veribetrfs/blob/concurrency-experiments/concurrency/rwlock/RWLock.dfy)
