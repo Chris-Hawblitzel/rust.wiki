@@ -6,7 +6,10 @@
 	- Keeping Rust-like syntax
 	- Ideally via parser generator
 		- Ideally in Rust
-- [ ] Datatypes, and (mutable) references (inout) [Andrea, [design doc](Language-Design,-Equality-and-References)]
+- [x] Datatypes, and references (inout) [Andrea, [design doc](Language-Design,-Equality-and-References)]
+- [ ] Mutable references (inout) [Andrea]
+- [ ] The `View` trait [Andrea, [design doc](Language-Design,-Equality-and-References)]
+        - Resolver support for automatic `.view()`
 - [ ] Traits
 	- Needs design work
 - [ ] Module functors?
